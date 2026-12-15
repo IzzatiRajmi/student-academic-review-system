@@ -25,7 +25,7 @@
     if (el) el.textContent = value || '-';
   }
 
-  var STATUS_LABEL = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
+  var STATUS_LABEL = { pending: 'Pending', 'in-progress': 'In Progress', approved: 'Approved', rejected: 'Rejected' };
 
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -58,7 +58,7 @@
       ['student_name', 'subject_code', 'category', 'justification', 'submitted', 'comment'].forEach(function (k) {
         setText(m, k, data[k]);
       });
-      var decided = data.status === 'pending' ? 'Not decided yet' : data.decided;
+      var decided = (data.status === 'pending' || data.status === 'in-progress') ? 'Not decided yet' : data.decided;
       setText(m, 'decided', decided);
       var st = m.querySelector('[data-v="status"]');
       st.innerHTML = '';
@@ -146,4 +146,23 @@
     el.addEventListener('input', update);
     update();
   });
+
+  // Reason dropdown
+  var catSel = document.getElementById('review_category_id');
+  var reasonSel = document.querySelector('[data-reason-select]');
+  if (catSel && reasonSel) {
+    var filterReasons = function () {
+      var cat = catSel.value;
+      reasonSel.querySelectorAll('optgroup').forEach(function (g) {
+        var show = g.getAttribute('data-category') === cat;
+        g.hidden = !show;
+        g.disabled = !show;
+      });
+      var selected = reasonSel.options[reasonSel.selectedIndex];
+      if (selected && selected.parentNode.disabled) reasonSel.value = '';
+      reasonSel.options[0].textContent = cat ? '-- Select reason --' : '-- Select a category first --';
+    };
+    catSel.addEventListener('change', filterReasons);
+    filterReasons();
+  }
 })();

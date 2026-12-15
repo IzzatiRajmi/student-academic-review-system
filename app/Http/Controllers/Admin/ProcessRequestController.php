@@ -9,15 +9,13 @@ use Illuminate\Validation\Rule;
 
 class ProcessRequestController extends Controller
 {
-    /** Pending Requests (oldest first, so the queue is handled in order). */
     public function pending()
     {
         return view('admin.pending', [
-            'requests' => ReviewRequest::pending()->with(['student', 'category'])->oldest()->oldest('id')->get(),
+            'requests' => ReviewRequest::open()->with(['student', 'category'])->oldest()->oldest('id')->get(),
         ]);
     }
 
-    /** All Requests (newest first). */
     public function index()
     {
         return view('admin.requests', [
@@ -27,16 +25,30 @@ class ProcessRequestController extends Controller
 
     public function edit(ReviewRequest $reviewRequest)
     {
-        if (! $reviewRequest->isPending()) {
+        if (! $reviewRequest->canBeProcessed()) {
             return $this->alreadyProcessed($reviewRequest);
         }
 
-        return view('admin.process', ['reviewRequest' => $reviewRequest->load(['student', 'category'])]);
+        ReviewRequest::whereKey($reviewRequest->id)->open()->update([
+            'status' => ReviewRequest::IN_PROGRESS,
+            'updated_at' => now(),
+        ]);
+
+        return view('admin.process', ['reviewRequest' => $reviewRequest->refresh()->load(['student', 'category'])]);
+    }
+
+    public function cancel(ReviewRequest $reviewRequest)
+    {
+        ReviewRequest::whereKey($reviewRequest->id)
+            ->where('status', ReviewRequest::IN_PROGRESS)
+            ->update(['status' => ReviewRequest::PENDING, 'updated_at' => now()]);
+
+        return redirect()->route('admin.requests.pending');
     }
 
     public function update(Request $request, ReviewRequest $reviewRequest)
     {
-        if (! $reviewRequest->isPending()) {
+        if (! $reviewRequest->canBeProcessed()) {
             return $this->alreadyProcessed($reviewRequest);
         }
 
@@ -50,8 +62,7 @@ class ProcessRequestController extends Controller
             'admin_remarks.max' => 'Remarks must be 500 characters or fewer.',
         ]);
 
-        // Only update if still pending (prevents two admins processing the same request)
-        $updated = ReviewRequest::whereKey($reviewRequest->id)->pending()->update([
+        $updated = ReviewRequest::whereKey($reviewRequest->id)->open()->update([
             'status' => $data['decision'],
             'admin_remarks' => $data['admin_remarks'] ?: null,
             'processed_by' => $request->user()->id,

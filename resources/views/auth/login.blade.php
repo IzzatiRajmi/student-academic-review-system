@@ -39,18 +39,10 @@
             </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block" data-loading-text="Logging in…">Login</button>
-        <button type="button" class="link-btn" data-open-modal="forgot-modal">Forgot password?</button>
+        <p style="text-align:center; margin-top:14px"><a href="{{ route('password.request') }}">Forgot password?</a></p>
     </form>
 </main>
 
-<div class="modal" id="forgot-modal" role="dialog" aria-modal="true" aria-labelledby="forgot-title" hidden>
-    <div class="modal-box modal-sm">
-        <div class="modal-icon"><x-icon name="info" /></div>
-        <h2 id="forgot-title">Forgot Password</h2>
-        <p>Please contact the faculty administrator to reset your password.</p>
-        <div class="modal-actions"><button type="button" class="btn btn-primary" data-close-modal>OK</button></div>
-    </div>
-</div>
 <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

@@ -40,14 +40,21 @@
                 @error('review_category_id')<small id="cat_err" class="error-text">{{ $message }}</small>@enderror
             </div>
 
+
             <div class="field @error('justification') has-error @enderror">
-                <label for="justification">Justification <span class="req" aria-hidden="true">*</span></label>
-                <textarea id="justification" name="justification" rows="7" maxlength="1000" required
-                          placeholder="Explain why you are requesting an academic review"
-                          aria-describedby="just_count @error('justification') just_err @enderror"
-                          @error('justification') aria-invalid="true" @enderror
-                          data-counter="just_count">{{ old('justification', $reviewRequest?->justification) }}</textarea>
-                <small id="just_count" class="hint counter">0 / 1000</small>
+                <label for="justification">Reason for Review <span class="req" aria-hidden="true">*</span></label>
+                @php $reason = old('justification', $reviewRequest?->justification); @endphp
+             <select id="justification" name="justification" required data-reason-select
+                        @error('justification') aria-invalid="true" aria-describedby="just_err" @enderror>
+                 <option value="">-- Select reason --</option>
+                    @foreach ($categories as $category)
+                        <optgroup label="{{ $category->name }}" data-category="{{ $category->id }}">
+                            @foreach (\App\Models\ReviewRequest::reasonsFor($category->name) as $option)
+                                <option value="{{ $option }}" @selected($reason === $option)>{{ $option }}</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
                 @error('justification')<small id="just_err" class="error-text">{{ $message }}</small>@enderror
             </div>
 

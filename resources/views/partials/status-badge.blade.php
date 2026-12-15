@@ -1,1 +1,1 @@
-<span class="badge badge-{{ strtolower($status) }}">{{ ucfirst(strtolower($status)) }}</span>
+<span class="badge badge-{{ \Illuminate\Support\Str::slug($status) }}">{{ $status }}</span>

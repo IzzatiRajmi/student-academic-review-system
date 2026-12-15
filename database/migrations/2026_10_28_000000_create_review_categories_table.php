@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * REVIEW_CATEGORIES (ERD): review_category_id (id), name, created_at, updated_at
+     * REVIEW_CATEGORIES: review_category_id (id), name, created_at, updated_at
      */
     public function up(): void
     {

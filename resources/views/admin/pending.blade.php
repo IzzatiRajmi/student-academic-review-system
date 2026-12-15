@@ -10,6 +10,6 @@
     </div>
 
     <section class="card">
-        @include('partials.admin-table', ['emptyText' => 'All caught up — there are no pending requests.'])
+        @include('partials.admin-table', ['showStatus' => true, 'emptyText' => 'All caught up — there are no pending requests.'])
     </section>
 @endsection

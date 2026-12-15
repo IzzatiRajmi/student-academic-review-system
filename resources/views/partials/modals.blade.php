@@ -35,9 +35,11 @@
 <div class="modal" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-title" hidden>
     <div class="modal-box">
         <h2 id="view-title">View Academic Review Request</h2>
-        <div class="alert alert-info alert-inline">
-            <x-icon name="info" /><span>You can only update or delete requests while the status is pending.</span>
-        </div>
+        @unless (auth()->user()->isAdmin())
+            <div class="alert alert-info alert-inline">
+                <x-icon name="info" /><span>You can only update or delete requests while the status is pending.</span>
+            </div>
+        @endunless
         <dl class="details">
             <dt>Student Name</dt><dd data-v="student_name"></dd>
             <dt>Subject Code</dt><dd data-v="subject_code"></dd>
