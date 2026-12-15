@@ -1,25 +1,42 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forgot Password · Student Academic Review System</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body class="login-page">
+<main class="login-card" id="main">
+    <div class="login-logo"><x-icon name="cap" /></div>
+    <h1>Forgot Password</h1>
+    <p class="muted">Enter your registered email. We will send a 6-digit <strong>TAC</strong> (Transaction Authorization Code) to your email for verification.</p>
+
+    <div class="alert alert-info" style="text-align:left">
+        <x-icon name="info" />
+        <span>Please make sure your email can be accessed. The TAC will be sent to that email.</span>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if ($errors->any())
+        <div class="alert alert-error" role="alert"><x-icon name="x" /><span>{{ $errors->first() }}</span></div>
+    @endif
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.tac') }}" novalidate data-loading-form>
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" required autofocus
+                   placeholder="e.g. syamimi@siswa.upsi.edu.my" value="{{ old('email') }}">
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-loading-text="Sending TAC…">Request TAC</button>
+        <p class="hint" style="text-align:center; color:var(--rejected); margin-top:10px">
+            *TAC is valid for 10 minutes and can be used once only.
+        </p>
     </form>
-</x-guest-layout>
+
+    <p style="margin-top:18px"><a href="{{ route('password.reset') }}">Click here</a> if you already have a TAC code.</p>
+    <p><a href="{{ route('login') }}">Back to login</a></p>
+</main>
+<script src="{{ asset('js/app.js') }}"></script>
+</body>
+</html>
