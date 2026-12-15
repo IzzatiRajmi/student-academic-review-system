@@ -2,56 +2,48 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    public const ROLE_STUDENT = 'student';
+    public const ROLE_ADMIN = 'admin';
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = ['name', 'email', 'password', 'role'];
+
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return ['password' => 'hashed'];
     }
 
-    /**
-     * Review requests submitted by this user (student).
-     */
+    /** A student submits many review requests (review_requests.user_id). */
     public function reviewRequests(): HasMany
     {
-        return $this->hasMany(ReviewRequest::class);
+        return $this->hasMany(ReviewRequest::class, 'user_id');
     }
 
-    /**
-     * Review requests processed by this user (administrator).
-     */
+    /** An admin processes many review requests (review_requests.processed_by). */
     public function processedRequests(): HasMany
     {
         return $this->hasMany(ReviewRequest::class, 'processed_by');
     }
 
-    /**
-     * Check whether this user has the administrator role.
-     */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /** "Syamimi" from "Syamimi binti Nadzri" (used in the welcome line). */
+    public function firstName(): string
+    {
+        return explode(' ', trim($this->name))[0];
+    }
+
+    public function homeRoute(): string
+    {
+        return $this->isAdmin() ? 'admin.dashboard' : 'student.dashboard';
     }
 }

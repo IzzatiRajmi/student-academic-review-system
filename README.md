@@ -1,58 +1,210 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Student Academic Review System (SARS) — v1.0 (Laravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+First working release (Iteration 1) built from the DES3083 Group 3 wireframes.
+Students submit academic review requests; the administrator approves or rejects them.
 
-## About Laravel
+**Stack:** Laravel 13 (PHP 8.3+) · MySQL / MariaDB · Blade views · plain CSS and JavaScript (no npm build needed).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP **8.3 or newer** (Laragon 6+ or XAMPP 8.3+)
+- Composer
+- MySQL / MariaDB
+- PHP extensions: pdo_mysql, mbstring, openssl, fileinfo, intl (all enabled by default in Laragon)
 
-## Learning Laravel
+Check with: `php -v` and `composer -V`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Setup (Laragon or XAMPP)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Extract the folder, e.g. `C:\laragon\www\sars` (or `C:\xampp\htdocs\sars`).
+2. Create an empty database called **`sars_db`** in phpMyAdmin / HeidiSQL.
+3. Open a terminal in the project folder and run:
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+4. Open <http://127.0.0.1:8000>
 
-## Contributing
+If your MySQL user has a password, edit `DB_USERNAME` / `DB_PASSWORD` in `.env` before running `migrate`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Laragon shortcut:** after step 3 you can skip `php artisan serve` and open `http://sars.test`.
 
-## Code of Conduct
+### Sample logins
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Role    | Email | Password |
+|---------|-------|----------|
+| Admin   | `admin@sars.test` | `Admin@123` |
+| Student | `syamimi@siswa.upsi.edu.my` | `Student@123` |
+| Student | `aminah@`, `amani@`, `nurul@siswa.upsi.edu.my` | `Student@123` |
 
-## Security Vulnerabilities
+Sample data matches the wireframe: admin sees 10 total / 3 pending / 6 approved / 1 rejected; Syamimi sees 3 / 1 / 2 / 0.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Reset the database
+```
+php artisan migrate:fresh --seed
+```
 
-## License
+### Run the automated tests
+```
+php artisan test
+```
+Tests use an in-memory SQLite database, so they never touch your `sars_db` data.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## 3. Configuration (`.env`)
+
+| Key | Default | Notes |
+|---|---|---|
+| `APP_NAME` | Student Academic Review System | |
+| `APP_DEBUG` | `true` | set `false` before deploying |
+| `APP_TIMEZONE` | `Asia/Kuala_Lumpur` | dates shown as dd/mm/yyyy |
+| `DB_CONNECTION` | `mysql` | |
+| `DB_DATABASE` | `sars_db` | |
+| `DB_USERNAME` / `DB_PASSWORD` | `root` / *(empty)* | Laragon/XAMPP default |
+| `SESSION_DRIVER` | `database` | sessions table is created by the migration |
+
+No external services or API keys are needed.
+
+---
+
+## 4. Project structure (main files)
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthController.php                 Login, logout, login lockout
+│   │   ├── Student/DashboardController.php    Student dashboard
+│   │   ├── Student/ReviewRequestController.php  List, add, update, delete own requests
+│   │   ├── Admin/DashboardController.php      Admin dashboard
+│   │   └── Admin/ProcessRequestController.php Pending, all requests, approve/reject
+│   ├── Middleware/EnsureRole.php              role:student / role:admin
+│   └── Requests/ReviewRequestForm.php         Add/Update validation rules
+├── Models/User.php                            name, email, role
+├── Models/ReviewCategory.php                  review categories
+└── Models/ReviewRequest.php                   status rules, dashboard stats
+database/
+├── migrations/                                users, review_categories, review_requests (+ Laravel sessions, cache, jobs)
+└── seeders/                                   DatabaseSeeder (users, requests), ReviewCategorySeeder
+resources/views/
+├── layouts/app.blade.php                      top bar + sidebar
+├── partials/                                  stat cards, tables, modals
+├── auth/login.blade.php
+├── student/ dashboard, requests, form
+└── admin/   dashboard, pending, requests, process
+public/css/app.css, public/js/app.js           design system + UI behaviour
+routes/web.php                                 all routes
+tests/Feature/                                 AuthTest, StudentRequestTest, AdminProcessTest
+```
+
+### Routes
+
+| Method | URL | Purpose | Access |
+|---|---|---|---|
+| GET/POST | `/`, `/login` | Login | Guest |
+| POST | `/logout` | Logout | Logged in |
+| GET | `/student/dashboard` | Student dashboard | Student |
+| GET | `/student/requests` | My requests | Student |
+| GET/POST | `/student/requests/create`, `/student/requests` | Add request | Student |
+| GET/PUT | `/student/requests/{id}/edit`, `/student/requests/{id}` | Update request | Student (own, pending) |
+| DELETE | `/student/requests/{id}` | Delete request | Student (own, pending) |
+| GET | `/admin/dashboard` | Admin dashboard | Admin |
+| GET | `/admin/requests/pending` | Pending requests | Admin |
+| GET | `/admin/requests` | All requests | Admin |
+| GET/POST | `/admin/requests/{id}/process` | Approve / reject | Admin (pending only) |
+
+### Data model (follows the group ERD)
+- **users** — id (user_id), name, email (unique), password (hashed), role (`student`/`admin`), created_at, updated_at
+- **review_categories** — id (review_category_id), name, created_at, updated_at
+- **review_requests** — id (review_request_id), user_id → users, review_category_id → review_categories, subject_code, justification, status (`Pending`/`Approved`/`Rejected`), processed_by → users, admin_remarks, processed_at, created_at, updated_at
+
+Relationships: a user **submits** many requests (user_id); an admin **processes** many requests (processed_by); a category **classifies** many requests (review_category_id). Laravel names each primary key `id`.
+
+Categories (same as the dev branch): Semakan Markah Peperiksaan, Semakan Markah Kerja Kursus, Semakan Gred Akhir, Keputusan Pentadbiran Akademik.
+
+---
+
+## 5. MVP scope
+
+**Must have (done)** — login/logout with roles (email + password); review category on every request; student dashboard, add, view, update, delete (pending only); admin dashboard, pending list, all requests, approve/reject with comment; validation and messages; responsive layout.
+
+**Should have (done)** — duplicate pending check per subject; comment required when rejecting; login lockout (5 attempts / 5 minutes); delete confirmation.
+
+**Future release** — registration and password reset; email notifications; search, filter and pagination; file attachments; admin user management; activity log and export.
+
+## 6. Assumptions
+1. Subject code = 3 letters + 4 digits (e.g. `DES3083`), auto-uppercased.
+2. Justification 20–1000 characters; review category is required.
+3. "Forgot password?" shows a contact-admin message.
+4. Accounts are created by the admin/seeder (no sign-up screen in the wireframe).
+5. Comment is required when rejecting, optional when approving.
+6. View button added to the student dashboard; Status column added to All Requests.
+
+## 7. Security
+- Passwords hashed with bcrypt (Laravel `hashed` cast)
+- Eloquent / query builder only (parameterised queries)
+- Blade `{{ }}` escaping on all output
+- CSRF token on every form (`@csrf`); expired token → back to login with a message
+- Session regenerated on login, invalidated on logout
+- `role` middleware + ownership and status checks on the server
+- Login rate limit: 5 failed attempts per email + IP → 5-minute lock
+
+## 8. Test results (v1.0)
+- **PHPUnit:** 29 tests, 109 assertions, all passed (`php artisan test`).
+- **Browser check (Chromium):** 27 checks passed — add with category, delete via modal, edit keeps category, view modal, logout, approve, mobile menu, no horizontal scroll at 1366 / 820 / 390 px, no JavaScript errors.
+- Tested here with SQLite; **MySQL was not run in this environment** — run `php artisan migrate --seed` and the manual checks below once on Laragon/XAMPP.
+
+### Manual test checklist
+| # | Test | Expected |
+|---|---|---|
+| 1 | Open `/student/dashboard` without login | Redirect to login, "Please log in" |
+| 2 | Wrong password | "Incorrect email or password" |
+| 3 | 5 wrong passwords | Locked for 5 minutes |
+| 4 | Login `syamimi@siswa.upsi.edu.my` | Student dashboard 3/1/2/0 |
+| 5 | Student opens `/admin/dashboard` | Blocked |
+| 6 | Add request with empty / invalid fields (no category) | Field errors |
+| 7 | Add `KPF3012` again | Duplicate error |
+| 8 | Add valid request | Success, Pending |
+| 9 | Edit pending request | Saved |
+| 10 | Delete → Cancel / Delete | Kept / removed |
+| 11 | View button | Pop-up with details |
+| 12 | Logout → Cancel / Logout | Stay / back to login |
+| 13 | Login `admin@sars.test` | 10/3/6/1 |
+| 14 | Process with no decision / reject without comment | Errors |
+| 15 | Approve | Removed from pending |
+| 16 | Phone size in DevTools | Hamburger menu, card tables |
+
+## 9. Known limitations
+- No password reset, registration or user management screens.
+- No email notifications; no search/pagination.
+- Not production-ready: needs HTTPS, `APP_DEBUG=false`, a non-root DB user and backups.
+
+## 10. Roadmap (Iteration 2)
+1. Search, status filter and pagination
+2. Password reset / change password
+3. Email notification on decision
+4. Supporting document upload
+5. Admin user management
+6. Activity log and PDF/Excel export
+
+## 11. Git tag v1.0
+```
+git init
+git add .
+git commit -m "Iteration 1: SARS v1.0 initial implementation (Laravel)"
+git tag -a v1.0 -m "Iteration 1 release"
+git remote add origin https://github.com/<username>/sars.git
+git branch -M main
+git push -u origin main --tags
+```
+`vendor/` and `.env` are already excluded by `.gitignore`.
