@@ -17,6 +17,6 @@
                 <a class="link" href="{{ route('admin.requests.pending') }}">View all {{ $stats['pending'] }}</a>
             @endif
         </div>
-        @include('partials.admin-table', ['emptyText' => 'All caught up — there are no pending requests.'])
+        @include('partials.admin-table', ['showStatus' => true, 'emptyText' => 'All caught up — there are no pending requests.'])
     </section>
 @endsection

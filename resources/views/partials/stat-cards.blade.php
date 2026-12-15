@@ -2,6 +2,7 @@
     @foreach ([
         ['total', 'total', 'Total Requests'],
         ['pending', 'pending', 'Pending'],
+        ['in_progress', 'clock', 'In Progress'],
         ['approved', 'check', 'Approved'],
         ['rejected', 'x', 'Rejected'],
     ] as [$key, $icon, $label])

@@ -6,14 +6,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
-/** TC01–TC07, TC17: login, logout and role access. */
 class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
     protected $seed = true;
 
-    private const STUDENT = 'syamimi@siswa.upsi.edu.my';
+    private const STUDENT = 'd20231106401@siswa.upsi.edu.my';
 
     public function test_tc01_guest_is_redirected_to_login(): void
     {
@@ -42,7 +41,8 @@ class AuthTest extends TestCase
         $this->get('/student/dashboard')
             ->assertOk()
             ->assertSee('Welcome, Syamimi')
-            ->assertViewHas('stats', ['total' => 3, 'pending' => 1, 'approved' => 2, 'rejected' => 0]);
+            ->assertViewHas('stats', ['total' => 3, 'pending' => 1, 'in_progress' => 0, 'approved' => 2, 'rejected' => 0]);
+    }
     }
 
     public function test_tc05_login_locked_after_five_failed_attempts(): void

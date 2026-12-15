@@ -14,7 +14,7 @@
             <dt>Student Name</dt><dd>{{ $reviewRequest->student->name }}</dd>
             <dt>Subject Code</dt><dd>{{ $reviewRequest->subject_code }}</dd>
             <dt>Review Category</dt><dd>{{ $reviewRequest->category?->name }}</dd>
-            <dt>Justification</dt><dd class="pre">{{ $reviewRequest->justification }}</dd>
+            <dt>Reason for Review</dt><dd class="pre">{{ $reviewRequest->justification }}</dd>
             <dt>Submitted Date</dt><dd>{{ $reviewRequest->created_at->format('d/m/Y') }}</dd>
             <dt>Status</dt><dd>@include('partials.status-badge', ['status' => $reviewRequest->status])</dd>
         </dl>
@@ -36,9 +36,13 @@
             </div>
 
             <div class="form-actions">
-                <a class="btn btn-outline" href="{{ route('admin.requests.pending') }}">Cancel</a>
+                <button type="submit" class="btn btn-outline" form="cancel-form">Cancel</button>
                 <button type="submit" class="btn btn-primary" data-loading-text="Submitting…">Submit</button>
             </div>
+        </form>
+
+        <form id="cancel-form" method="POST" action="{{ route('admin.requests.cancel', $reviewRequest) }}" hidden>
+            @csrf
         </form>
     </section>
 @endsection

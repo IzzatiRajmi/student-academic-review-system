@@ -6,7 +6,6 @@ use App\Models\ReviewRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** TC18–TC23: administrator dashboard and processing. */
 class AdminProcessTest extends TestCase
 {
     use RefreshDatabase;
@@ -29,7 +28,7 @@ class AdminProcessTest extends TestCase
         $this->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Welcome, Admin')
-            ->assertViewHas('stats', ['total' => 10, 'pending' => 3, 'approved' => 6, 'rejected' => 1])
+            ->assertViewHas('stats', ['total' => 10, 'pending' => 3, 'in_progress' => 0, 'approved' => 6, 'rejected' => 1])
             ->assertViewHas('requests', fn ($r) => $r->count() === 3);
     }
 

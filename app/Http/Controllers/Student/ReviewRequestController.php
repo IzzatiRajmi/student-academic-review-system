@@ -93,9 +93,10 @@ class ReviewRequestController extends Controller
 
     private function notPending(ReviewRequest $reviewRequest)
     {
-        $status = strtolower($reviewRequest->status);
+        $message = $reviewRequest->isInProgress()
+            ? 'This request is being processed by the administrator and can no longer be updated.'
+            : 'This request has already been '.strtolower($reviewRequest->status).' and can no longer be updated.';
 
-        return redirect()->route('student.requests.index')
-            ->with('error', "This request has already been {$status} and can no longer be updated.");
+        return redirect()->route('student.requests.index')->with('error', $message);
     }
 }

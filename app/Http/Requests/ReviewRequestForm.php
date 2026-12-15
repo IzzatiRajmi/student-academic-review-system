@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ReviewCategory;
 use App\Models\ReviewRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** Validation for Add / Update Academic Review Request. */
 class ReviewRequestForm extends FormRequest
 {
     public function authorize(): bool
@@ -30,13 +30,20 @@ class ReviewRequestForm extends FormRequest
             'subject_code' => [
                 'required',
                 'regex:/^[A-Z]{3}[0-9]{4}$/',
-                // No second pending request for the same subject
                 Rule::unique('review_requests', 'subject_code')
                     ->where('user_id', $this->user()->id)
-                    ->where('status', ReviewRequest::PENDING)
+                    ->whereIn('status', ReviewRequest::OPEN_STATUSES)
                     ->ignore($this->route('id')),
             ],
-            'justification' => ['required', 'string', 'min:20', 'max:1000'],
+            'justification' => ['required', 'string', function ($attribute, $value, $fail) {
+                $category = ReviewCategory::find($this->input('review_category_id'));
+                if (! $category) {
+                    return; // category error is already shown
+                }
+                if (! in_array($value, ReviewRequest::reasonsFor($category->name), true)) {
+                    $fail('Please choose a reason that matches the review category.');
+                }
+            }],
         ];
     }
 
@@ -49,9 +56,7 @@ class ReviewRequestForm extends FormRequest
             'subject_code.required' => 'Subject code is required.',
             'subject_code.regex' => 'Use 3 letters followed by 4 digits, e.g. DES3083.',
             'subject_code.unique' => 'You already have a pending request for this subject.',
-            'justification.required' => 'Justification is required.',
-            'justification.min' => 'Please explain a little more (at least 20 characters).',
-            'justification.max' => 'Justification must be 1000 characters or fewer.',
+            'justification.required' => 'Please choose a reason for review.',
         ];
     }
 }
