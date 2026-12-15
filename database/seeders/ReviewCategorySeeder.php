@@ -7,19 +7,15 @@ use Illuminate\Database\Seeder;
 
 class ReviewCategorySeeder extends Seeder
 {
-    /**
-     * Seed the review categories.
-     */
+    /** Same categories as the dev branch. */
     public function run(): void
     {
-        $categories = [
+        foreach ([
             'Semakan Markah Peperiksaan',
             'Semakan Markah Kerja Kursus',
             'Semakan Gred Akhir',
             'Keputusan Pentadbiran Akademik',
-        ];
-
-        foreach ($categories as $name) {
+        ] as $name) {
             ReviewCategory::firstOrCreate(['name' => $name]);
         }
     }
