@@ -57,7 +57,7 @@ class AdminProcessTest extends TestCase
 
         $this->get("/admin/requests/{$r->id}/process")->assertOk()
             ->assertSee('Process Academic Review Request')
-            ->assertSee('Semakan Markah Peperiksaan');
+            ->assertSee('Course Grade Re-check');
         $this->post("/admin/requests/{$r->id}/process", ['decision' => 'Approved', 'admin_remarks' => 'Re-marked. Grade updated to A-.'])
             ->assertRedirect('/admin/requests/pending')
             ->assertSessionHas('success');

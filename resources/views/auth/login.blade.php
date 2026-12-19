@@ -39,7 +39,7 @@
             </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block" data-loading-text="Logging in…">Login</button>
-        <p style="text-align:center; margin-top:14px"><a href="{{ route('password.request') }}">Forgot password?</a></p>
+
     </form>
 </main>
 

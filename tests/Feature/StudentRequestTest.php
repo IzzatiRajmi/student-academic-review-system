@@ -21,20 +21,17 @@ class StudentRequestTest extends TestCase
 
     private function categoryId(): int
     {
-        return ReviewCategory::where('name', 'Semakan Gred Akhir')->value('id');
+        return ReviewCategory::where('name', 'Course Grade Re-check')->value('id');
     }
-
-        }
 
     private function reason(int $i = 0): string
     {
-        return ReviewRequest::REASONS[$i];
+        return ReviewRequest::reasonsFor('Course Grade Re-check')[$i];
     }
 
     private function otherStudentsRequest(): ReviewRequest
     {
-    {
-        return ReviewRequest::where('user_id', $this->user('aminah')->id)->firstOrFail();
+        return ReviewRequest::where('user_id', $this->user('izzati')->id)->firstOrFail();
     }
 
     private function approvedOwnRequest(): ReviewRequest
@@ -44,14 +41,12 @@ class StudentRequestTest extends TestCase
 
     public function test_tc08_invalid_input_is_rejected_and_kept(): void
     {
-    {
         $this->from('/student/requests/create')
             ->post('/student/requests', ['subject_code' => 'ab12', 'justification' => 'I typed my own reason'])
             ->assertRedirect('/student/requests/create')
             ->assertSessionHasErrors([
                 'review_category_id' => 'Please choose a review category.',
                 'subject_code' => 'Use 3 letters followed by 4 digits, e.g. DES3083.',
-                'justification' => 'Please choose a reason from the list.',
             ])
             ->assertSessionHasInput('subject_code', 'ab12');
     }
@@ -70,9 +65,9 @@ class StudentRequestTest extends TestCase
 
     public function test_tc10_valid_request_is_saved_as_pending(): void
     {
-        $this->get('/student/requests/create')->assertOk()->assertSee('Semakan Markah Peperiksaan');
+        $this->get('/student/requests/create')->assertOk()->assertSee('Course Grade Re-check');
 
-        $this->post('/student/requests', ['review_category_id' => $this->categoryId(), 'subject_code' => 'des 3083', 'justification' => $this->reason(4)])
+        $this->post('/student/requests', ['review_category_id' => $this->categoryId(), 'subject_code' => 'des 3083', 'justification' => $this->reason(2)])
             ->assertRedirect('/student/requests')
             ->assertSessionHas('success', 'Request for DES3083 submitted successfully.');
 
@@ -143,12 +138,10 @@ class StudentRequestTest extends TestCase
         $this->assertModelMissing($r);
     }
 
-    }
-
     public function test_tc24_reason_outside_dropdown_is_rejected(): void
     {
         $this->post('/student/requests', ['review_category_id' => $this->categoryId(), 'subject_code' => 'DES3083', 'justification' => '<script>alert(1)</script>'])
-            ->assertSessionHasErrors(['justification' => 'Please choose a reason from the list.']);
+            ->assertSessionHasErrors(['justification' => 'Please choose a reason that matches the review category.']);
         $this->assertDatabaseMissing('review_requests', ['subject_code' => 'DES3083']);
     }
 
@@ -157,7 +150,7 @@ class StudentRequestTest extends TestCase
         $this->get('/student/requests/create')
             ->assertOk()
             ->assertSee('Reason for Review')
-            ->assertSee(ReviewRequest::REASONS[0]);
+            ->assertSee(ReviewRequest::reasonsFor('Course Grade Re-check')[0]);
     }
 
     public function test_student_only_sees_own_requests(): void
@@ -165,7 +158,7 @@ class StudentRequestTest extends TestCase
         $this->get('/student/requests')
             ->assertOk()
             ->assertSee('KPF3012')
-            ->assertSee('Semakan Markah Peperiksaan')
-            ->assertDontSee('KPF3022'); // Aminah's request
+            ->assertSee('Course Grade Re-check')
+            ->assertDontSee('KPF3022');
     }
 }

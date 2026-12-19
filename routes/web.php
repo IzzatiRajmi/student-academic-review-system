@@ -5,20 +5,13 @@ use App\Http\Controllers\Admin\ProcessRequestController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
 use App\Http\Controllers\Student\ReviewRequestController;
-use App\Http\Controllers\ForgotPasswordController;
 use Illuminate\Support\Facades\Route;
 
 // Guest 
+// Guest
 Route::middleware('guest')->group(function () {
     Route::get('/', [AuthController::class, 'showLogin'])->name('login');
-            Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
-
-    // Forgot password with TAC
-    Route::get('/forgot-password', [ForgotPasswordController::class, 'showRequest'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendTac'])->name('password.tac');
-    Route::get('/reset-password', [ForgotPasswordController::class, 'showReset'])->name('password.reset');
-    Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
-
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

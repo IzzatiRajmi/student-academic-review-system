@@ -122,7 +122,7 @@ class InProgressStatusTest extends TestCase
             ->post('/student/requests', [
                 'review_category_id' => 1,
                 'subject_code' => 'KPF3012',
-                'justification' => ReviewRequest::reasonsFor('Semakan Markah Peperiksaan')[0],
+                'justification' => ReviewRequest::reasonsFor('Course Grade Re-check')[0],
             ])
             ->assertSessionHasErrors('subject_code');
     }

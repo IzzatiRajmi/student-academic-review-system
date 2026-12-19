@@ -43,7 +43,6 @@ class AuthTest extends TestCase
             ->assertSee('Welcome, Syamimi')
             ->assertViewHas('stats', ['total' => 3, 'pending' => 1, 'in_progress' => 0, 'approved' => 2, 'rejected' => 0]);
     }
-    }
 
     public function test_tc05_login_locked_after_five_failed_attempts(): void
     {
